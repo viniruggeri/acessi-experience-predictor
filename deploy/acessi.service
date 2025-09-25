@@ -1,0 +1,33 @@
+[Unit]
+Description=Acessi ML Prediction Service
+After=network.target
+
+[Service]
+Type=simple
+User=acessi
+Group=acessi
+WorkingDirectory=/opt/acessi
+Environment=PATH=/opt/acessi/venv/bin
+Environment=FLASK_ENV=production
+Environment=FLASK_APP=app.py
+ExecStart=/opt/acessi/venv/bin/gunicorn --bind 127.0.0.1:5000 --workers 3 --timeout 60 --keep-alive 5 --max-requests 1000 app:app
+Restart=always
+RestartSec=3
+
+# Logs
+StandardOutput=syslog
+StandardError=syslog
+SyslogIdentifier=acessi
+
+# Limites de recurso
+LimitNOFILE=65536
+
+# Segurança
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ReadWritePaths=/opt/acessi
+ProtectHome=true
+
+[Install]
+WantedBy=multi-user.target
